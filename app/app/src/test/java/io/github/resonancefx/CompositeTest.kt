@@ -63,4 +63,18 @@ class CompositeTest {
             assertTrue(it, it in Catalog.composites)
         }
     }
+
+    @Test fun eqPreampsDefaultToZeroAndNeedTheFeature() {
+        // A flat trim of the engine's own for the two EQs that had none. Off by default, so an
+        // install changes nothing until the user asks for it, and gated on the feature bit so an
+        // older module does not show a slider that would do nothing.
+        assertEquals(0, Catalog.defaults["geq.preamp"] as Int)
+        assertEquals(0, Catalog.defaults["eq.preamp"] as Int)
+        listOf("geq.preamp", "eq.preamp").forEach { key ->
+            val (_, control) = Catalog.controlsByKey.getValue(key)
+            assertEquals("$key feature", Params.FEATURE_EQ_PREAMP, control.feature)
+        }
+        // The graphic EQ preamp ships in its section's payload pass, together with the gains.
+        assertTrue("geq.preamp" in Catalog.composites)
+    }
 }

@@ -15,8 +15,8 @@ android {
         // Compose requires API 23; the root module itself supports API 21+.
         minSdk = 23
         targetSdk = 36
-        versionCode = 20901
-        versionName = "2.9.1"
+        versionCode = 21000
+        versionName = "2.10.0"
     }
 
     // Release key from the environment (CI secrets or your shell): RFX_KEYSTORE (path),

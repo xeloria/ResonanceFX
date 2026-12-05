@@ -186,8 +186,10 @@ private:
         int reference = 80, strength = 100, volumeX100 = 0, mode = 0, manual = 60, calibration = 100;
     } loud_p_;
     std::array<float, 10> legacyEqDb_{};
+    float legacyEqPreampDb_ = 0.0f;
     int geqLayout_ = 0;
     std::vector<float> geqDb_;
+    float geqPreampDb_ = 0.0f;
     struct {
         bool vhe = false, spatial = false, tracking = false, orientation = false;
         int vheLevel = 0, angle = 30, room = 30, yawX100 = 0;

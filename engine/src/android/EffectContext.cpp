@@ -351,7 +351,7 @@ int32_t EffectContext::getParameter(const effect_param_t* p, effect_param_t* rep
                                                kFeatureSpeakerProtection | kFeatureCrosstalk |
                                                kFeatureLevelOffset | kFeatureAbx |
                                                kFeatureMeasuredProtection | kFeatureHeadOrientation |
-                                               kFeatureStereoWidener));
+                                               kFeatureStereoWidener | kFeatureEqPreamp));
         default:
             return -EINVAL;
     }

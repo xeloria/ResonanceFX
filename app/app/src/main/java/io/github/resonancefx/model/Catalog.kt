@@ -26,6 +26,9 @@ sealed interface Control {
 
     @get:StringRes
     val label: Int
+
+    /** Engine feature bit this control needs (older engines hide it); 0 = always available. */
+    val feature: Int get() = 0
 }
 
 class Toggle(
@@ -43,6 +46,7 @@ class Slider(
     val range: IntRange,
     val default: Int,
     val format: ValueFormat,
+    override val feature: Int = 0,
     val apply: (EngineEffect, Int) -> Unit,
 ) : Control
 
@@ -210,6 +214,9 @@ object Catalog {
                     R.string.option_15_bands, R.string.option_31_bands,
                 ), 1) { _, _ -> },
                 GraphicEqControl("geq.gains", R.string.label_gains, "geq.layout"),
+                // A flat gain, not an offset on every band: this EQ is a bank of peaking filters,
+                // so shifting all of them leaves the ends of the range untouched (and clamps).
+                Slider("geq.preamp", R.string.label_preamp, -24..6, 0, ::db, Params.FEATURE_EQ_PREAMP) { _, _ -> },
             ),
             advanced = true,
             feature = Params.FEATURE_GRAPHIC_EQ,
@@ -218,6 +225,7 @@ object Catalog {
                 val gains = Composite.parseGains(s.string("geq.gains"), Composite.graphicEqBands(layout).size)
                 fx.set(Params.GRAPHIC_EQ_LAYOUT, layout)
                 fx.set(Params.GRAPHIC_EQ_GAINS, Codec.floatArray(gains.size, gains))
+                fx.setIfSupported(Params.GRAPHIC_EQ_PREAMP, s.int("geq.preamp") * 100, Params.FEATURE_EQ_PREAMP)
             },
         ),
         Section(
@@ -301,7 +309,12 @@ object Catalog {
         Section(
             "eq", R.string.section_eq_title, R.string.section_eq_summary,
             "eq.enable", Params.FIR_EQUALIZER_ENABLE,
-            listOf(Equalizer("eq.bands", R.string.label_bands)),
+            listOf(
+                Equalizer("eq.bands", R.string.label_bands),
+                Slider("eq.preamp", R.string.label_preamp, -24..6, 0, ::db, Params.FEATURE_EQ_PREAMP) { fx, v ->
+                    fx.setIfSupported(Params.FIR_EQUALIZER_PREAMP, v * 100, Params.FEATURE_EQ_PREAMP)
+                },
+            ),
         ),
         Section(
             "conv", R.string.section_conv_title, R.string.section_conv_summary,

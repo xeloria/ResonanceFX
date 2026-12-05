@@ -32,6 +32,19 @@ class EngineEffect(val sessionId: Int, priority: Int = 0) : AutoCloseable {
 
     fun set(param: Int, value: Int): Int = setRaw(Codec.int(param), Codec.int(value))
 
+    /**
+     * Feature bits of the engine behind this instance, read once: a newer app than module is a
+     * normal state, and writing a parameter the driver does not know only logs a failure.
+     */
+    val features: Int get() = cachedFeatures.let { if (it >= 0) it else (getInt(Params.GET_FEATURES) ?: 0)
+        .also { v -> cachedFeatures = v } }
+
+    /** [set] only when the running engine advertises [feature]; returns 0 when it does not. */
+    fun setIfSupported(param: Int, value: Int, feature: Int): Int =
+        if (features and feature != 0) set(param, value) else 0
+
+    private var cachedFeatures = -1
+
     fun set(param: Int, value: Boolean): Int = set(param, if (value) 1 else 0)
 
     fun set(param: Int, vararg values: Int): Int = setRaw(Codec.int(param), Codec.ints(*values))

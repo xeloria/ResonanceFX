@@ -283,6 +283,10 @@ int Engine::setInts(int32_t id, const int32_t* v, int count) {
             legacyEqDb_[static_cast<size_t>(a)] = clampv(v[1] / 100.0f, -15.0f, 15.0f);
             applyLegacyEq();
             return 0;
+        case kEqPreamp:
+            legacyEqPreampDb_ = clampv(a / 100.0f, -36.0f, 12.0f);
+            legacyEq_.setPreampDb(legacyEqPreampDb_);
+            return 0;
 
         case kFieldSurroundEnable: stField_.target = on; return 0;
         case kFieldSurroundMidImage:
@@ -451,6 +455,10 @@ int Engine::setInts(int32_t id, const int32_t* v, int count) {
 
         case kGraphicEqEnable: stGeq_.target = on; return 0;
         case kGraphicEqLayout: geqLayout_ = clampv(a, 0, 2); applyGraphicEq(); return 0;
+        case kGraphicEqPreamp:
+            geqPreampDb_ = clampv(a / 100.0f, -36.0f, 12.0f);
+            geq_.setPreampDb(geqPreampDb_);
+            return 0;
 
         case kMultibandEnable: stMbc_.target = on; return 0;
         case kDynamicEqEnable: stDeq_.target = on; return 0;
@@ -822,12 +830,14 @@ void Engine::applyLegacyEq() {
     EqBand bands[31];
     const int n = designGraphicEq(0, legacyEqDb_.data(), 10, fs_, bands, 31);
     legacyEq_.setBands(bands, n);
+    legacyEq_.setPreampDb(legacyEqPreampDb_);
 }
 
 void Engine::applyGraphicEq() {
     EqBand bands[31];
     const int n = designGraphicEq(geqLayout_, geqDb_.data(), static_cast<int>(geqDb_.size()), fs_, bands, 31);
     geq_.setBands(bands, n);
+    geq_.setPreampDb(geqPreampDb_);
 }
 
 void Engine::applySpatial() {

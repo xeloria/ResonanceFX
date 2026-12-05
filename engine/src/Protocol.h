@@ -65,6 +65,7 @@ enum Feature : uint32_t {
     kFeatureMeasuredProtection = 1u << 16,  // kSpeakerProtectCeilings / kSpeakerProtectMode
     kFeatureHeadOrientation = 1u << 17,     // kSpatialOrientation (full 3DoF tracking)
     kFeatureStereoWidener = 1u << 18,       // kStereoWidener* (mid/side delay, split out of kDiffSurround*)
+    kFeatureEqPreamp = 1u << 19,            // kEqPreamp, kGraphicEqPreamp (flat trim per EQ module)
 };
 
 // ---- Housekeeping -----------------------------------------------------------------------------
@@ -97,6 +98,10 @@ enum Param : int32_t {
 
     kEqEnable = 65551,
     kEqBand = 65552,  // (band 0..9, gain in 0.01 dB)
+    // Flat trim applied by the equalizer itself. Folding a preamp into the band gains would not
+    // do the same thing: the bands are peaking filters that sum to 0 dB outside their centres, so
+    // an offset on each of them leaves the extremes of the range untouched. 0.01 dB.
+    kEqPreamp = 65554,  // -36.00..+12.00 dB
 
     kFieldSurroundEnable = 65553,
     kFieldSurroundMidImage = 65555,  // 100..200 -> mid level 0..100 %
@@ -204,6 +209,7 @@ enum Param : int32_t {
     kGraphicEqEnable = 65735,
     kGraphicEqLayout = 65736,
     kGraphicEqGains = 65737,
+    kGraphicEqPreamp = 65738,  // flat trim, -36.00..+12.00 dB in 0.01 dB
 
     // Multiband compressor. SETTINGS is a 1024-byte payload [count][floats]:
     // bands, knee dB, mix 0..1, autoMakeup 0|1, crossovers[4] Hz, threshold[5] dB, ratio[5],

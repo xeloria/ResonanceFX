@@ -1131,6 +1131,62 @@ static void testStereoWidenerKeepsTheMonoSum() {
     CHECK(fabs(delta) < 0.01, "stereo widening changed the mono sum by %.3f dB", delta);
 }
 
+// The equalizer and the graphic EQ get a flat trim of their own (kEqPreamp, kGraphicEqPreamp).
+// Folding a preamp into the band gains would not do the same thing: the bands are peaking filters
+// that sum to 0 dB away from their centres, so offsetting every one of them leaves the extremes of
+// the range untouched, and designGraphicEq clamps each slider to +-15 dB.
+static int setGeqGains(Fx &fx, const std::vector<float> &gains) {
+    std::vector<uint8_t> payload(4 + gains.size() * 4, 0);
+    const uint32_t n = (uint32_t) gains.size();
+    memcpy(payload.data(), &n, 4);
+    for (size_t i = 0; i < gains.size(); i++) memcpy(payload.data() + 4 + i * 4, &gains[i], 4);
+    return fx.setParam(kGraphicEqGains, payload.data(), (uint32_t) payload.size());
+}
+
+static void testGraphicEqPreampIsAFlatTrim() {
+    Fx fx;
+    fx.config(48000, AUDIO_CHANNEL_OUT_STEREO, AUDIO_FORMAT_PCM_FLOAT);
+    uint32_t features = 0; fx.get(PARAM_GET_FEATURES, &features, 4);
+    CHECK(features & kFeatureEqPreamp, "features must advertise the EQ preamp");
+    fx.simple(EFFECT_CMD_ENABLE);
+    fx.set(PARAM_GATE_OUTPUT_VOLUME, {100});
+    fx.set(PARAM_GATE_LIMIT, {100});
+    fx.set(kGraphicEqLayout, {2});
+    CHECK(setGeqGains(fx, std::vector<float>(31, 0.0f)) == 0, "graphic EQ gains accepted");
+    fx.set(kGraphicEqEnable, {1});
+    CHECK(fabs(measureGainDb(fx, 1000, 48000)) < 0.05, "a flat graphic EQ must not change the level");
+    fx.set(kGraphicEqPreamp, {-600});
+    CHECK(fabs(measureGainDb(fx, 1000, 48000) + 6.0) < 0.05, "graphic EQ preamp -6 dB not applied");
+    // Flat means flat: far above the top band centre the trim still applies in full.
+    CHECK(fabs(measureGainDb(fx, 20000, 48000) + 6.0) < 0.05, "graphic EQ preamp must be flat at 20 kHz");
+    // Re-designing the band list (a layout change) must not drop the trim.
+    fx.set(kGraphicEqLayout, {1});
+    CHECK(fabs(measureGainDb(fx, 1000, 48000) + 6.0) < 0.05, "graphic EQ preamp survived a layout change");
+    // Out-of-range requests clamp to the documented bounds instead of going silent.
+    fx.set(kGraphicEqPreamp, {-100000});
+    const double clamped = measureGainDb(fx, 1000, 48000);
+    CHECK(clamped < -35.0 && clamped > -37.0, "graphic EQ preamp clamped to %.2f dB, expected -36", clamped);
+}
+
+static void testEqualizerPreampStacksWithBands() {
+    Fx fx;
+    fx.config(48000, AUDIO_CHANNEL_OUT_STEREO, AUDIO_FORMAT_PCM_FLOAT);
+    fx.simple(EFFECT_CMD_ENABLE);
+    fx.set(PARAM_GATE_OUTPUT_VOLUME, {100});
+    fx.set(PARAM_GATE_LIMIT, {100});
+    fx.set(kEqEnable, {1});
+    const double base = measureGainDb(fx, 1000, 48000);
+    fx.set(kEqBand, {5, 600});  // one octave band up 6 dB (band 5 is the 1 kHz centre)
+    const double boosted = measureGainDb(fx, 1000, 48000);
+    CHECK(boosted > base + 3.0, "equalizer band 5 did not raise 1 kHz: %.2f -> %.2f dB", base, boosted);
+    fx.set(kEqPreamp, {-450});
+    const double trimmed = measureGainDb(fx, 1000, 48000);
+    CHECK(fabs(trimmed - (boosted - 4.5)) < 0.1, "equalizer preamp stacked: %.2f dB, expected %.2f",
+          trimmed, boosted - 4.5);
+    fx.set(kEqPreamp, {0});
+    CHECK(fabs(measureGainDb(fx, 1000, 48000) - boosted) < 0.1, "clearing the preamp restores the band gain");
+}
+
 static void testHaasDelayScalesWithSampleRate() {
     // The delay is a time, not a sample count: one millisecond has to stay one millisecond at every
     // rate, and the read tap has to stay behind the write pointer at all of them.
@@ -1192,6 +1248,8 @@ int main() {
     testHaasCombsTheMonoSumBounded();
     testHaasDelaysTheRightChannelOnly();
     testStereoWidenerKeepsTheMonoSum();
+    testGraphicEqPreampIsAFlatTrim();
+    testEqualizerPreampStacksWithBands();
     testHaasDelayScalesWithSampleRate();
     testParametricEq();
     testSpeakerModules();

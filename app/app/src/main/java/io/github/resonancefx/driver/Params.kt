@@ -50,6 +50,7 @@ object Params {
     const val FEATURE_MEASURED_PROTECTION = 0x10000
     const val FEATURE_HEAD_ORIENTATION = 0x20000
     const val FEATURE_STEREO_WIDENER = 0x40000
+    const val FEATURE_EQ_PREAMP = 0x80000
 
     // Setters outside the effect range
     /** 1 = timestamp every processed buffer so GET_STREAMING works. */
@@ -80,6 +81,8 @@ object Params {
     // FIR equalizer
     const val FIR_EQUALIZER_ENABLE = 65551
     const val FIR_EQUALIZER_BAND_LEVEL = 65552
+    /** Flat trim in 0.01 dB. Not the same as offsetting every band: the bands are peaking filters. */
+    const val FIR_EQUALIZER_PREAMP = 65554
 
     // Field surround
     const val FIELD_SURROUND_ENABLE = 65553
@@ -186,6 +189,7 @@ object Params {
     const val GRAPHIC_EQ_ENABLE = 65735
     const val GRAPHIC_EQ_LAYOUT = 65736    // 0 = 10, 1 = 15, 2 = 31 bands
     const val GRAPHIC_EQ_GAINS = 65737     // [n][gains dB]
+    const val GRAPHIC_EQ_PREAMP = 65738    // flat trim, 0.01 dB
 
     const val MULTIBAND_ENABLE = 65740
     const val MULTIBAND_SETTINGS = 65741   // [33][bands, knee, mix, autoMakeup, xo[4], thr[5], ratio[5], att[5], rel[5], gain[5]]

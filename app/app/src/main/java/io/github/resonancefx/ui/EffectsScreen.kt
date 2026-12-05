@@ -137,7 +137,7 @@ fun EffectsScreen() {
             (showAdvanced || !s.advanced) && (s.feature == 0 || features == null || features and s.feature != 0)
         }
         items(visible, key = { it.id }) { section ->
-            SectionCard(section, settings) { key, value -> repo.set(key, value) }
+            SectionCard(section, settings, features) { key, value -> repo.set(key, value) }
         }
         item { Spacer(Modifier.height(24.dp)) }
     }
@@ -215,9 +215,12 @@ private fun HeroCard(on: Boolean, profile: String, status: DriverStatus?, onTogg
 }
 
 @Composable
-private fun SectionCard(section: Section, settings: Settings, onChange: (String, Any) -> Unit) {
+private fun SectionCard(section: Section, settings: Settings, features: Int?, onChange: (String, Any) -> Unit) {
     var expanded by rememberSaveable(section.id) { mutableStateOf(section.enableKey == null) }
     val enabled = section.enableKey?.let { settings.bool(it) } ?: true
+    // Controls the running engine has no parameter for, as with whole sections: an older module
+    // would accept the setting, ignore it, and leave the user wondering why nothing happened.
+    val controls = section.controls.filter { it.feature == 0 || features == null || features and it.feature != 0 }
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "chevron")
     val container by animateColorAsState(
         if (enabled && section.enableKey != null) MaterialTheme.colorScheme.surfaceContainerHigh
@@ -230,7 +233,7 @@ private fun SectionCard(section: Section, settings: Settings, onChange: (String,
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable(enabled = section.controls.isNotEmpty()) { expanded = !expanded }
+                    .clickable(enabled = controls.isNotEmpty()) { expanded = !expanded }
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -243,7 +246,7 @@ private fun SectionCard(section: Section, settings: Settings, onChange: (String,
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (section.controls.isNotEmpty()) {
+                if (controls.isNotEmpty()) {
                     Icon(Icons.Filled.ExpandMore, contentDescription = null, modifier = Modifier.rotate(rotation))
                     Spacer(Modifier.width(8.dp))
                 }
@@ -252,7 +255,7 @@ private fun SectionCard(section: Section, settings: Settings, onChange: (String,
                 }
             }
             AnimatedVisibility(
-                visible = expanded && section.controls.isNotEmpty(),
+                visible = expanded && controls.isNotEmpty(),
                 enter = expandVertically() + fadeIn(),
                 exit = shrinkVertically() + fadeOut(),
             ) {
@@ -262,7 +265,7 @@ private fun SectionCard(section: Section, settings: Settings, onChange: (String,
                         .alpha(if (enabled) 1f else 0.5f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    section.controls.forEach { ControlRow(it, settings, onChange) }
+                    controls.forEach { ControlRow(it, settings, onChange) }
                 }
             }
         }

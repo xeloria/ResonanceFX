@@ -1,5 +1,28 @@
 # Changelog
 
+## v2.10.0
+
+Added:
+
+- **Preamp on the two EQs that had none (#22).** The **Fine graphic EQ** and the **Equalizer** now
+  each have their own **Preamp** slider (−24…+6 dB, whole-dB steps), so boosting bands no longer
+  means dragging every band back down to find headroom. It is a **flat gain in the engine**
+  (`kGraphicEqPreamp`, `kEqPreamp`), not an offset applied to the band gains: a graphic EQ is a
+  bank of peaking filters that sum to 0 dB away from their centres, so shifting every band would
+  leave the top and bottom of the range untouched, and `designGraphicEq()` clamps each slider to
+  ±15 dB. The Parametric EQ already had one.
+- New engine feature bit `kFeatureEqPreamp` (1 << 19). Controls can now be gated on a feature the
+  way whole sections already were, so an app newer than the module does not show a slider the
+  driver would ignore.
+
+Changed:
+
+- The master output gain stays the global trim; the per-EQ preamp sits inside the EQ, before the
+  rest of the chain, which is what keeps an aggressive curve out of the true-peak limiter instead
+  of re-shaping it after the fact.
+- Version 2.10.0 (21000). Measurements regenerated for the new engine version; the measured curves
+  of the existing effects are unchanged.
+
 ## v2.9.1
 
 Fixed:

@@ -25,11 +25,11 @@ real-time DSP engine, a universal Magisk / KernelSU / APatch module, and a moder
 
 ---
 
-> **🆕 What's new in 2.9.1** — the engine is installed where your ROM's effect factory *already*
-> loads plug-ins from (fixes the Motorola/MTK regression in 2.8.0), and app-side log noise no
-> longer masquerades as a load error. Plus 2.9.0's **Stereo widening**, the classic Haas delay
-> with a **Mix** control, and per-band **inter-channel delay** measurements.
-> Full details in the [changelog](CHANGELOG.md).
+> **🆕 What's new in 2.10.0** — the graphic EQ and the 10-band equalizer finally get a **Preamp**
+> slider of their own, so a boosted curve stops fighting the limiter (and you stop dragging every
+> band down by hand). Earlier in 2.9.x: **Stereo widening**, the classic Haas delay with a **Mix**
+> control, per-band **inter-channel delay** measurements, and an engine that installs where your
+> ROM's effect factory actually loads from. Full details in the [changelog](CHANGELOG.md).
 
 ## 💡 Why ResonanceFX?
 
@@ -50,7 +50,8 @@ real-time DSP engine, a universal Magisk / KernelSU / APatch module, and a moder
 ## ✨ What's inside
 
 **🎵 Tone & loudness**
-10-band equalizer with 56 presets · 15/31-band graphic EQ · parametric EQ with up to 32 bands ·
+10-band equalizer with 56 presets · 15/31-band graphic EQ · parametric EQ with up to 32 bands —
+each with its own **preamp** for headroom ·
 AutoEQ for thousands of headphones · ISO 226 loudness compensation that follows the volume ·
 bass and clarity enhancers · spectrum extension · playback gain control.
 
